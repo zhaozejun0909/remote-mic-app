@@ -7,6 +7,18 @@ CONFIGURATION="${CONFIGURATION:-release}"
 APP_NAME="RemoteMic"
 DISPLAY_NAME="Remote Mic"
 OUTPUT_DIR="$ROOT/dist"
+if [[ -n "${REMOTE_MIC_TEST_BUILD:-}" ]]; then
+  if [[ "$REMOTE_MIC_TEST_BUILD" != [a-zA-Z0-9]* ||
+        "$REMOTE_MIC_TEST_BUILD" == *[^a-zA-Z0-9_-]* ]]; then
+    print -u2 "REMOTE_MIC_TEST_BUILD must be a simple directory name"
+    exit 1
+  fi
+  OUTPUT_DIR="$OUTPUT_DIR/$REMOTE_MIC_TEST_BUILD"
+  if [[ -L "$OUTPUT_DIR" ]]; then
+    print -u2 "refusing to build into a symlink: $OUTPUT_DIR"
+    exit 1
+  fi
+fi
 APP_DIR="$OUTPUT_DIR/$DISPLAY_NAME.app"
 SPARKLE_FRAMEWORK="$ROOT/.build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
 SIGNING_IDENTITY="${CODE_SIGN_IDENTITY:--}"

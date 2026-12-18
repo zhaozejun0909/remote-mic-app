@@ -551,19 +551,40 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
     }
 
     private func statusImage(isStreaming: Bool) -> NSImage? {
-        let resourceName = isStreaming ? "StatusIconActiveTemplate" : "StatusIconTemplate"
-        let fallbackSymbol = isStreaming ? "mic.fill" : "dot.radiowaves.left.and.right"
         let accessibilityDescription = localization.text(
             isStreaming ? "status_item.voice_active_accessibility" : "status_item.accessibility_label"
         )
-        let image = NSImage(named: NSImage.Name(resourceName))
-            ?? NSImage(
-                systemSymbolName: fallbackSymbol,
-                accessibilityDescription: accessibilityDescription
-            )
-        image?.isTemplate = true
-        image?.size = NSSize(width: 18, height: 18)
-        image?.accessibilityDescription = accessibilityDescription
+        let size = NSSize(width: 18, height: 18)
+        let image = NSImage(size: size, flipped: true) { _ in
+            let body = NSBezierPath(roundedRect: NSRect(x: 2.5, y: 3, width: 8, height: 14),
+                                    xRadius: 3, yRadius: 3)
+            body.appendOval(in: NSRect(x: 4.3, y: 5.5, width: 4.4, height: 4.4))
+            body.appendOval(in: NSRect(x: 5.5, y: 6.7, width: 2, height: 2))
+            body.appendRoundedRect(NSRect(x: 5.2, y: 11.5, width: 2.6, height: 1.1),
+                                   xRadius: 0.55, yRadius: 0.55)
+            body.windingRule = .evenOdd
+            (isStreaming ? NSColor.labelColor : NSColor.black).setFill()
+            body.fill()
+
+            let waves = NSBezierPath()
+            waves.lineWidth = 1.45
+            waves.lineCapStyle = .round
+            waves.move(to: NSPoint(x: 10.7, y: 1.5))
+            waves.curve(to: NSPoint(x: 16.5, y: 7.3),
+                        controlPoint1: NSPoint(x: 13.9, y: 1.5),
+                        controlPoint2: NSPoint(x: 16.5, y: 4.1))
+            waves.move(to: NSPoint(x: 10.7, y: 4.4))
+            waves.curve(to: NSPoint(x: 13.6, y: 7.3),
+                        controlPoint1: NSPoint(x: 12.3, y: 4.4),
+                        controlPoint2: NSPoint(x: 13.6, y: 5.7))
+            (isStreaming ? NSColor(srgbRed: 1, green: 105.0 / 255, blue: 0, alpha: 1) : .black).setStroke()
+            waves.stroke()
+            return true
+        }
+        image.isTemplate = !isStreaming
+        // The recording image resolves its foreground in the menu bar's drawing appearance.
+        if isStreaming { image.cacheMode = .never }
+        image.accessibilityDescription = accessibilityDescription
         return image
     }
 
