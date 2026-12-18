@@ -5,6 +5,12 @@ import Sparkle
 import SwiftUI
 
 struct UpdateFeedSelection {
+    static var configuredStableFeedURL: String? {
+        guard let feed = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
+              !feed.isEmpty else { return nil }
+        return feed
+    }
+
     let stableFeedURLString: String?
     private(set) var preReleaseFeedURL: URL?
 
@@ -85,7 +91,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
     private var terminationSignalSources: [DispatchSourceSignal] = []
     private var applicationShortcutMonitor: Any?
     private var updateFeedSelection = UpdateFeedSelection(
-        stableFeedURLString: Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String
+        stableFeedURLString: UpdateFeedSelection.configuredStableFeedURL
     )
     private var updateFeedRefreshTask: Task<Void, Never>?
     private var updateFeedRefreshTimer: Timer?
@@ -110,8 +116,11 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
             currentBuild: currentBuild,
             sparkleHadLaunchedBefore: UserDefaults.standard.bool(forKey: "SUHasLaunchedBefore")
         )
-        observeUpdatePreferences()
-        configureUpdater()
+        // This fork deliberately has no update feed. Keep the updater dormant until one is configured.
+        if UpdateFeedSelection.configuredStableFeedURL != nil {
+            observeUpdatePreferences()
+            configureUpdater()
+        }
         installTerminationSignalHandlers()
         configureApplicationMenu()
         installApplicationKeyboardShortcuts()
@@ -240,7 +249,9 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
         menu.addItem(.separator())
         menu.addItem(menuItem("menu.about", action: #selector(showAbout)))
         menu.addItem(versionMenuItem())
-        menu.addItem(menuItem("menu.check_for_updates", action: #selector(checkForUpdates)))
+        if UpdateFeedSelection.configuredStableFeedURL != nil {
+            menu.addItem(menuItem("menu.check_for_updates", action: #selector(checkForUpdates)))
+        }
         menu.addItem(menuItem("about.support.github", action: #selector(openGitHub)))
         menu.addItem(menuItem("about.support.website", action: #selector(openWebsite)))
         menu.addItem(.separator())
@@ -706,6 +717,7 @@ private final class RemoteMicAppDelegate: NSObject, NSApplicationDelegate, NSMen
     }
 
     private func performUpdateCheck(_ purpose: UpdateCheckPurpose) {
+        guard UpdateFeedSelection.configuredStableFeedURL != nil else { return }
         updateFeedRefreshTask?.cancel()
         updateFeedRefreshTask = Task { [weak self] in
             guard let self else { return }

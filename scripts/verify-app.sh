@@ -123,9 +123,11 @@ test "$(plutil -extract CFBundleDevelopmentRegion raw -o - "$PLIST")" = "en"
 test "$(plutil -extract CFBundleDisplayName raw -o - "$PLIST")" = "Remote Mic"
 test "$(plutil -extract CFBundleIconFile raw -o - "$PLIST")" = "AppIcon"
 test -n "$(plutil -extract NSBluetoothAlwaysUsageDescription raw -o - "$PLIST")"
-test "$(plutil -extract SUFeedURL raw -o - "$PLIST")" = \
-  "https://github.com/HD838A/remote-mic-app/releases/latest/download/appcast.xml"
-test "$(plutil -extract SUEnableAutomaticChecks raw -o - "$PLIST")" = "true"
+if plutil -extract SUFeedURL raw -o - "$PLIST" >/dev/null 2>&1; then
+  print -u2 "this fork must not ship an update feed"
+  exit 1
+fi
+test "$(plutil -extract SUEnableAutomaticChecks raw -o - "$PLIST")" = "false"
 test "$(plutil -extract SUScheduledCheckInterval raw -o - "$PLIST")" = "86400"
 test "$(plutil -extract SUAutomaticallyUpdate raw -o - "$PLIST")" = "false"
 test "$(plutil -extract SUAllowsAutomaticUpdates raw -o - "$PLIST")" = "false"

@@ -38,10 +38,9 @@
     <string>GPL-3.0-only</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
-	<key>SUFeedURL</key>
-	<string>https://github.com/HD838A/remote-mic-app/releases/latest/download/appcast.xml</string>
+	<!-- No SUFeedURL: this fork does not use the upstream update channel. -->
 	<key>SUEnableAutomaticChecks</key>
-	<true/>
+	<false/>
 	<key>SUScheduledCheckInterval</key>
 	<integer>86400</integer>
 	<key>SUAutomaticallyUpdate</key>

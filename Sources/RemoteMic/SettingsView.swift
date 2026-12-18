@@ -1831,7 +1831,8 @@ struct SettingsView: View {
                                             .monospacedDigit()
                                     }
 
-                                    if case let .available(update) = updateInformation.state {
+                                    if UpdateFeedSelection.configuredStableFeedURL != nil,
+                                       case let .available(update) = updateInformation.state {
                                         HStack(spacing: 8) {
                                             VStack(alignment: .leading, spacing: 4) {
                                                 Text("about.version.latest")
@@ -1864,7 +1865,7 @@ struct SettingsView: View {
                                             )
                                             .compatibilityButtonStyle(.standard)
                                         }
-                                    } else {
+                                    } else if UpdateFeedSelection.configuredStableFeedURL != nil {
                                         HStack(spacing: 10) {
                                             Button(action: checkForUpdates) {
                                                 Label(
@@ -1885,12 +1886,14 @@ struct SettingsView: View {
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                                Divider()
+                                if UpdateFeedSelection.configuredStableFeedURL != nil {
+                                    Divider()
 
-                                VStack(alignment: .leading, spacing: 12) {
-                                    updateInformationContent
+                                    VStack(alignment: .leading, spacing: 12) {
+                                        updateInformationContent
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                                 }
-                                .frame(maxWidth: .infinity, alignment: .leading)
                             }
 
                             Divider()
@@ -1905,15 +1908,17 @@ struct SettingsView: View {
 
                                 Spacer()
 
-                                VStack(alignment: .trailing, spacing: 3) {
-                                    Toggle(
-                                        "about.version.check_prerelease",
-                                        isOn: $settings.checksForPreReleaseUpdates
-                                    )
-                                    .toggleStyle(.switch)
-                                    Text("about.version.check_prerelease_help_short")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                if UpdateFeedSelection.configuredStableFeedURL != nil {
+                                    VStack(alignment: .trailing, spacing: 3) {
+                                        Toggle(
+                                            "about.version.check_prerelease",
+                                            isOn: $settings.checksForPreReleaseUpdates
+                                        )
+                                        .toggleStyle(.switch)
+                                        Text("about.version.check_prerelease_help_short")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
                         }
